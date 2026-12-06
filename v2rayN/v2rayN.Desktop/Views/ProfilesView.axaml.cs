@@ -1,3 +1,4 @@
+using Avalonia.Controls.DataGridDragDrop;
 using Avalonia.VisualTree;
 using DialogHostAvalonia;
 using v2rayN.Desktop.Common;
@@ -77,7 +78,17 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
 
             if (_config.UiItem.EnableDragDropSort && !_isDndRegistered)
             {
-                DataGridDragSort.Attach(lstProfiles, new ProfileRowDropHandler(ViewModel), DataGridRowDragHandle.RowHeaderAndRow);
+                lstProfiles.CanUserReorderRows = true;
+                lstProfiles.RowDragHandle = DataGridRowDragHandle.RowHeaderAndRow;
+                lstProfiles.RowDragHandleVisible = true;
+                var rowDragDropOptions = new DataGridRowDragDropOptions()
+                {
+                    AllowedEffects = DragDropEffects.Move,
+                    DragSelectedRows = true,
+                    SuppressSelectionDragFromDragHandle = true,
+                };
+                lstProfiles.RowDragDropOptions = rowDragDropOptions;
+                lstProfiles.RowDropHandler = new ProfileRowDropHandler(ViewModel);
                 _isDndRegistered = true;
             }
 

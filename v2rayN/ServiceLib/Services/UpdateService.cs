@@ -194,7 +194,7 @@ public partial class UpdateService(DownloadService downloadService, Config confi
         {
             return new UpdateResult(false, "");
         }
-        return new UpdateResult(true, SemanticVersion.ParseOrZero(tagName));
+        return new UpdateResult(true, new SemanticVersion(tagName));
     }
 
     private static string GetProgressMsg(GitHubReleaseProgress progress)
@@ -239,19 +239,19 @@ public partial class UpdateService(DownloadService downloadService, Config confi
             {
                 var msg = string.Format(ResUI.NotFoundCore, @"", "", "");
                 //ShowMsg(true, msg);
-                return SemanticVersion.Zero;
+                return new SemanticVersion("");
             }
 
             var result = await Utils.GetCliWrapOutput(filePath, coreInfo.VersionArg, cancellationToken);
             var echo = result ?? "";
             var version = SemVerRegex().Match(echo).Groups["version"].Value;
-            return SemanticVersion.ParseOrZero(version);
+            return new SemanticVersion(version);
         }
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
             await UpdateFunc(false, ex.Message);
-            return SemanticVersion.Zero;
+            return new SemanticVersion("");
         }
     }
 
@@ -287,7 +287,7 @@ public partial class UpdateService(DownloadService downloadService, Config confi
                     }
                 case ECoreType.v2rayN:
                     {
-                        curVersion = SemanticVersion.ParseOrZero(Utils.GetVersionInfo());
+                        curVersion = new SemanticVersion(Utils.GetVersionInfo());
                         message = string.Format(ResUI.IsLatestN, type, curVersion.ToStandardVersionString("v"));
                         url = string.Format(coreUrl, version);
                         break;
@@ -369,9 +369,9 @@ public partial class UpdateService(DownloadService downloadService, Config confi
 
     private List<FileDownloadRequest> GetGeoFilesRequest()
     {
-        var geoUrl = string.IsNullOrEmpty(_config?.RoutingBasicItem.GeoSourceUrl)
+        var geoUrl = string.IsNullOrEmpty(_config?.ConstItem.GeoSourceUrl)
             ? Global.GeoUrl
-            : _config.RoutingBasicItem.GeoSourceUrl;
+            : _config.ConstItem.GeoSourceUrl;
 
         List<string> files = ["geosite", "geoip"];
         return
@@ -392,7 +392,7 @@ public partial class UpdateService(DownloadService downloadService, Config confi
     private List<FileDownloadRequest> GetOtherFilesRequest()
     {
         //If it is not in China area, no update is required
-        if (_config.RoutingBasicItem.GeoSourceUrl.IsNotEmpty())
+        if (_config.ConstItem.GeoSourceUrl.IsNotEmpty())
         {
             return [];
         }
@@ -515,9 +515,9 @@ public partial class UpdateService(DownloadService downloadService, Config confi
 
     private FileDownloadRequest GetSrsFileRequest(string type, string srsName)
     {
-        var srsUrl = string.IsNullOrEmpty(_config.RoutingBasicItem.SrsSourceUrl)
+        var srsUrl = string.IsNullOrEmpty(_config.ConstItem.SrsSourceUrl)
                         ? Global.SingboxRulesetUrl
-                        : _config.RoutingBasicItem.SrsSourceUrl;
+                        : _config.ConstItem.SrsSourceUrl;
 
         var fileName = $"{type}-{srsName}.srs";
         var targetPath = Path.Combine(Utils.GetBinPath("srss"), fileName);

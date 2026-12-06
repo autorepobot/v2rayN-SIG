@@ -145,14 +145,12 @@
                     AutoGenerateColumns="False"
                     Background="Transparent"
                     BorderThickness="1"
-                    CanUserAddRows="False"
-                    CanUserDeleteRows="False"
                     CanUserReorderColumns="False"
                     CanUserResizeColumns="True"
                     CanUserSortColumns="False"
                     GridLinesVisibility="All"
                     HeadersVisibility="All"
-                    IsReadOnly="False"
+                    IsReadOnly="True"
                     ItemsSource="{Binding ChildItemsObs}"
                     SelectionMode="Extended"
                     ShowRowNumbers="True">
@@ -190,33 +188,27 @@
                         <DataGridTextColumn
                             Width="150"
                             Binding="{Binding ConfigType}"
-                            Header="{x:Static resx:ResUI.LvServiceType}"
-                            IsReadOnly="True" />
+                            Header="{x:Static resx:ResUI.LvServiceType}" />
                         <DataGridTextColumn
                             Width="200"
                             Binding="{Binding Remarks}"
-                            Header="{x:Static resx:ResUI.LvRemarks}"
-                            IsReadOnly="True" />
+                            Header="{x:Static resx:ResUI.LvRemarks}" />
                         <DataGridTextColumn
                             Width="200"
                             Binding="{Binding Address}"
-                            Header="{x:Static resx:ResUI.LvAddress}"
-                            IsReadOnly="True" />
+                            Header="{x:Static resx:ResUI.LvAddress}" />
                         <DataGridTextColumn
                             Width="100"
                             Binding="{Binding Port}"
-                            Header="{x:Static resx:ResUI.LvPort}"
-                            IsReadOnly="True" />
+                            Header="{x:Static resx:ResUI.LvPort}" />
                         <DataGridTextColumn
                             Width="100"
                             Binding="{Binding Network}"
-                            Header="{x:Static resx:ResUI.LvTransportProtocol}"
-                            IsReadOnly="True" />
+                            Header="{x:Static resx:ResUI.LvTransportProtocol}" />
                         <DataGridTextColumn
                             Width="100"
                             Binding="{Binding StreamSecurity}"
-                            Header="{x:Static resx:ResUI.LvTLS}"
-                            IsReadOnly="True" />
+                            Header="{x:Static resx:ResUI.LvTLS}" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

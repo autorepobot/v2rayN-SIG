@@ -205,27 +205,18 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
             return;
         }
 
-        try
-        {
-            Logging.SaveLog("OnClosing -> " + e.CloseReason.ToString());
+        Logging.SaveLog("OnClosing -> " + e.CloseReason.ToString());
 
-            switch (e.CloseReason)
-            {
-                case WindowCloseReason.OwnerWindowClosing or WindowCloseReason.WindowClosing:
-                    e.Cancel = true;
-                    ShowHideWindow(false);
-                    break;
-
-                case WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown:
-                    await AppManager.Instance.AppExitAsync(false);
-                    break;
-            }
-        }
-        catch (Exception ex)
+        switch (e.CloseReason)
         {
-            // Never let the async void closing handler take the process down
-            // (an unhandled exception here aborts the app with SIGABRT on macOS).
-            Logging.SaveLog("OnClosing", ex);
+            case WindowCloseReason.OwnerWindowClosing or WindowCloseReason.WindowClosing:
+                e.Cancel = true;
+                ShowHideWindow(false);
+                break;
+
+            case WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown:
+                await AppManager.Instance.AppExitAsync(false);
+                break;
         }
 
         base.OnClosing(e);

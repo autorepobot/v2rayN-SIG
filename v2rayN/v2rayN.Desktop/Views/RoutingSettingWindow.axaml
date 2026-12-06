@@ -72,13 +72,10 @@
                     AutoGenerateColumns="False"
                     Background="Transparent"
                     BorderThickness="1"
-                    CanUserAddRows="False"
-                    CanUserDeleteRows="False"
                     CanUserResizeColumns="True"
-                    CanUserSortColumns="False"
                     GridLinesVisibility="All"
                     HeadersVisibility="Column"
-                    IsReadOnly="False"
+                    IsReadOnly="True"
                     ItemsSource="{Binding RoutingItems}">
                     <DataGrid.KeyBindings>
                         <KeyBinding Command="{Binding RoutingAdvancedSetDefaultCmd}" Gesture="Enter" />
@@ -98,43 +95,29 @@
                                 x:Name="menuRoutingAdvancedSetDefault"
                                 Header="{x:Static resx:ResUI.menuRoutingAdvancedSetDefault}"
                                 InputGesture="Enter" />
-                            <MenuItem Header="{x:Static resx:ResUI.menuMoveTo}">
-                                <MenuItem x:Name="menuMoveTop" Header="{x:Static resx:ResUI.menuMoveTop}" />
-                                <MenuItem x:Name="menuMoveUp" Header="{x:Static resx:ResUI.menuMoveUp}" />
-                                <MenuItem x:Name="menuMoveDown" Header="{x:Static resx:ResUI.menuMoveDown}" />
-                                <MenuItem x:Name="menuMoveBottom" Header="{x:Static resx:ResUI.menuMoveBottom}" />
-                            </MenuItem>
                             <Separator />
                             <MenuItem x:Name="menuRoutingAdvancedImportRules" Header="{x:Static resx:ResUI.menuRoutingAdvancedImportRules}" />
                         </ContextMenu>
                     </DataGrid.ContextMenu>
 
                     <DataGrid.Columns>
-                        <DataGridCheckBoxColumn
-                            Width="40"
-                            Binding="{Binding IsActive}"
-                            IsReadOnly="True" />
+                        <DataGridCheckBoxColumn Width="40" Binding="{Binding IsActive}" />
                         <DataGridTextColumn
                             Width="*"
                             Binding="{Binding Remarks}"
-                            Header="{x:Static resx:ResUI.LvRemarks}"
-                            IsReadOnly="True" />
+                            Header="{x:Static resx:ResUI.LvRemarks}" />
                         <DataGridTextColumn
                             Width="60"
                             Binding="{Binding RuleNum}"
-                            Header="{x:Static resx:ResUI.LvCount}"
-                            IsReadOnly="True" />
+                            Header="{x:Static resx:ResUI.LvCount}" />
                         <DataGridTextColumn
                             Width="60"
                             Binding="{Binding Sort}"
-                            Header="{x:Static resx:ResUI.LvSort}"
-                            IsReadOnly="True"
-                            IsVisible="False" />
+                            Header="{x:Static resx:ResUI.LvSort}" />
                         <DataGridTextColumn
                             Width="*"
                             Binding="{Binding Url}"
-                            Header="{x:Static resx:ResUI.LvUrl}"
-                            IsReadOnly="True" />
+                            Header="{x:Static resx:ResUI.LvUrl}" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

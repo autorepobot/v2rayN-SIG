@@ -215,21 +215,6 @@ public partial class RoutingRuleSettingViewModel : MyReactiveObject, ICloseable
         }
     }
 
-    /// <summary>
-    /// Reorder the backing rule list to match the grid order after a drag sort.
-    /// </summary>
-    public void ApplyRulesOrder()
-    {
-        var ordered = RulesItems
-            .Select(m => _rules.FirstOrDefault(r => r.Id == m.Id))
-            .Where(r => r != null)
-            .ToList();
-        if (ordered.Count == _rules.Count)
-        {
-            _rules = ordered;
-        }
-    }
-
     private async Task SaveRoutingAsync()
     {
         var remarks = SelectedRouting.Remarks;

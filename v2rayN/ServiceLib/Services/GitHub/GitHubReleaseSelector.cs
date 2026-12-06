@@ -21,7 +21,7 @@ public static class GitHubReleaseSelector
             return tagName;
         }
 
-        var remoteVersion = SemanticVersion.ParseOrZero(tagName);
+        var remoteVersion = new SemanticVersion(tagName);
         if (remoteVersion <= lockedMaxVersion)
         {
             return tagName;
