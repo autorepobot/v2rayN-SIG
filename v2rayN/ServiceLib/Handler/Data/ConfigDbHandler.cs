@@ -1450,30 +1450,10 @@ public static class ConfigDbHandler
                             var ipList = await dnsClient.TryResolveIpv46Async(key, cancellationToken);
                             return ipList.FirstOrDefault()?.ToString() ?? key;
                         })).Value;
-                    if (!string.IsNullOrEmpty(resolvedAddress))
+                    if (!string.IsNullOrEmpty(resolvedAddress) && resolvedAddress != address)
                     {
                         profileItem.Address = resolvedAddress;
-                    }
-                    // host -> serverName -> address
-                    if (!profileItem.StreamSecurity.IsNullOrEmpty()
-                        && profileItem.Sni.IsNullOrEmpty())
-                    {
-                        profileItem.Sni = profileItem.Address;
-                    }
-                    var requestHostTransport = new HashSet<string>
-                    {
-                        nameof(ETransport.ws),
-                        nameof(ETransport.httpupgrade),
-                        nameof(ETransport.xhttp),
-                        //nameof(ETransport.grpc),
-                    };
-                    if (requestHostTransport.Contains(profileItem.GetNetwork())
-                        && profileItem.GetTransportExtra().Host.IsNullOrEmpty())
-                    {
-                        profileItem.SetTransportExtra(profileItem.GetTransportExtra() with
-                        {
-                            Host = profileItem.Sni,
-                        });
+                        KeepDomainForSniAndHost(profileItem, address);
                     }
                 }
 
@@ -1518,6 +1498,41 @@ public static class ConfigDbHandler
 
         await SaveConfig();
         return countServers;
+    }
+
+    /// <summary>
+    /// After the pre-resolver replaces the address with an IP, keep TLS SNI and the HTTP Host header
+    /// on the original domain, the same values the core would have derived from the domain
+    /// (sni -> transport host -> address).
+    /// </summary>
+    private static void KeepDomainForSniAndHost(ProfileItem profileItem, string domain)
+    {
+        var transport = profileItem.GetTransportExtra();
+        var network = profileItem.GetNetwork();
+        // These protocols always use TLS; their StreamSecurity is only defaulted later, when the server is added.
+        var useTls = !string.IsNullOrEmpty(profileItem.StreamSecurity)
+            || profileItem.ConfigType is EConfigType.Trojan or EConfigType.Hysteria2 or EConfigType.TUIC
+                or EConfigType.Anytls or EConfigType.Naive or EConfigType.MASQUE;
+        if (useTls && profileItem.Sni.IsNullOrEmpty())
+        {
+            profileItem.Sni = domain;
+        }
+
+        if (network is nameof(ETransport.ws) or nameof(ETransport.httpupgrade) or nameof(ETransport.xhttp)
+            && transport.Host.IsNullOrEmpty())
+        {
+            profileItem.SetTransportExtra(transport with
+            {
+                Host = profileItem.Sni.IsNullOrEmpty() ? domain : profileItem.Sni,
+            });
+        }
+        if (network is nameof(ETransport.grpc) && transport.GrpcAuthority.IsNullOrEmpty())
+        {
+            profileItem.SetTransportExtra(transport with
+            {
+                GrpcAuthority = profileItem.Sni.IsNullOrEmpty() ? domain : profileItem.Sni,
+            });
+        }
     }
 
     /// <summary>
@@ -2335,7 +2350,7 @@ public static class ConfigDbHandler
     /// <returns>0 if successful</returns>
     public static async Task<int> InitRouting(bool blImportAdvancedRules = false)
     {
-        if (CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl.IsNullOrEmpty())
+        if (CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl.IsNullOrEmpty())
         {
             await InitBuiltinRouting(blImportAdvancedRules);
         }
@@ -2357,7 +2372,7 @@ public static class ConfigDbHandler
     public static async Task<int> InitExternalRouting(bool blImportAdvancedRules = false)
     {
         using var downloadHandle = await DownloadService.CreateDownloadServiceWithCheck();
-        var templateContent = await downloadHandle.TryDownloadString(CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl);
+        var templateContent = await downloadHandle.TryDownloadString(CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl);
         if (templateContent.IsNullOrEmpty())
         {
             return await InitBuiltinRouting(blImportAdvancedRules); // fallback
@@ -2713,9 +2728,9 @@ public static class ConfigDbHandler
         switch (type)
         {
             case EPresetType.Default:
-                CurrentConfig.ConstItem.GeoSourceUrl = "";
-                CurrentConfig.ConstItem.SrsSourceUrl = "";
-                CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl = "";
+                CurrentConfig.RoutingBasicItem.GeoSourceUrl = "";
+                CurrentConfig.RoutingBasicItem.SrsSourceUrl = "";
+                CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl = "";
 
                 await SQLiteHelper.Instance.DeleteAllAsync<DNSItem>();
                 await InitBuiltinDNS();
@@ -2724,9 +2739,9 @@ public static class ConfigDbHandler
                 break;
 
             case EPresetType.Russia:
-                CurrentConfig.ConstItem.GeoSourceUrl = Global.GeoFilesSources[1];
-                CurrentConfig.ConstItem.SrsSourceUrl = Global.SingboxRulesetSources[1];
-                CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[1];
+                CurrentConfig.RoutingBasicItem.GeoSourceUrl = Global.GeoFilesSources[1];
+                CurrentConfig.RoutingBasicItem.SrsSourceUrl = Global.SingboxRulesetSources[1];
+                CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[1];
 
                 var xrayDnsRussia = await GetExternalDNSItem(ECoreType.Xray, Global.DNSTemplateSources[1] + "v2ray.json");
                 var singboxDnsRussia = await GetExternalDNSItem(ECoreType.sing_box, Global.DNSTemplateSources[1] + "sing_box.json");
@@ -2747,9 +2762,9 @@ public static class ConfigDbHandler
                 break;
 
             case EPresetType.Iran:
-                CurrentConfig.ConstItem.GeoSourceUrl = Global.GeoFilesSources[2];
-                CurrentConfig.ConstItem.SrsSourceUrl = Global.SingboxRulesetSources[2];
-                CurrentConfig.ConstItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[2];
+                CurrentConfig.RoutingBasicItem.GeoSourceUrl = Global.GeoFilesSources[2];
+                CurrentConfig.RoutingBasicItem.SrsSourceUrl = Global.SingboxRulesetSources[2];
+                CurrentConfig.RoutingBasicItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[2];
 
                 var xrayDnsIran = await GetExternalDNSItem(ECoreType.Xray, Global.DNSTemplateSources[2] + "v2ray.json");
                 var singboxDnsIran = await GetExternalDNSItem(ECoreType.sing_box, Global.DNSTemplateSources[2] + "sing_box.json");
