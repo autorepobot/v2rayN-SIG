@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 JieXu and Duhs
+# SPDX-License-Identifier: BSD-3-Clause
+
 name: 🀫 Sync Upstream Master
 
 on:
